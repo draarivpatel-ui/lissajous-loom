@@ -300,6 +300,12 @@ test('tutorial includes the required live demo placeholder', () => {
   assert.equal(tutorial.includes('https://aariv.xyz/lissajous-loom/'), true);
 });
 
+test('tutorial uses the corrected Art and Sculpture operational deadline', () => {
+  assert.equal(tutorial.includes('Instructables Art and Sculpture Contest'), true);
+  assert.equal(tutorial.includes('operational deadline December 21, 2026 at 11:59 PM PT'), true);
+  assert.equal(tutorial.includes('closes January 4, 2027'), false);
+});
+
 test('tutorial explains harmonograph physics', () => {
   assert.equal(tutorial.includes('x(t) = A1 sin(2 pi f1 t + p1) exp(-d1 t)'), true);
   assert.equal(tutorial.includes('four pendulum channels'), true);

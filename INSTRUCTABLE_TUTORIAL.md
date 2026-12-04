@@ -1,6 +1,6 @@
 # LissajousLoom: Four Pendulum Harmonograph Art You Can Print, Plot, or Engrave
 
-**Contest entry type:** Instructables Art Contest, `$500` prize, closes January 4, 2027  
+**Contest entry type:** Instructables Art and Sculpture Contest, `$500` digital gift card, operational deadline December 21, 2026 at 11:59 PM PT  
 **Live demo placeholder:** [https://aariv.xyz/lissajous-loom/](https://aariv.xyz/lissajous-loom/)  
 **Project files:** this folder contains the offline web studio, vector exporter, procedural artwork, and test suite.
 
