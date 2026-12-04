@@ -160,6 +160,11 @@ test('motion reduction is supported in CSS and JavaScript', () => {
   assert.equal(app.includes('prefers-reduced-motion: reduce'), true);
 });
 
+test('self test battery accepts the valid undamped edge case', () => {
+  assert.equal(app.includes('state.recipe.damping.every'), true);
+  assert.equal(app.includes('artwork.endEnvelope === artwork.startEnvelope'), true);
+});
+
 test('judge demo button exists and uses type button', () => {
   assert.equal(html.includes('id="demo-run" type="button"'), true);
 });
@@ -187,6 +192,19 @@ test('CSS uses local system font stacks only', () => {
 test('server protects against document root traversal', () => {
   assert.equal(server.includes('filePath !== root'), true);
   assert.equal(server.includes('root + sep'), true);
+});
+
+test('server binds only to the loopback interface', () => {
+  assert.equal(server.includes("server.listen(port, '127.0.0.1'"), true);
+});
+
+test('narrow phones receive a fitted hero title size', () => {
+  const mobileStart = css.indexOf('@media (max-width: 620px)');
+  const reducedMotionStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+  assert.notEqual(mobileStart, -1);
+  assert.notEqual(reducedMotionStart, -1);
+  const mobileCss = css.slice(mobileStart, reducedMotionStart);
+  assert.match(mobileCss, /h1\s*\{[^}]*font-size:\s*clamp\(2\.45rem,\s*12\.5vw,\s*3\.4rem\)/);
 });
 
 test('server uses zero external dependencies and node core modules', () => {

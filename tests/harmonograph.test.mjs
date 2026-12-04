@@ -305,3 +305,10 @@ test('artwork measurements are invariant when measured twice', () => {
   const second = measureArtwork(artwork);
   assert.deepEqual(first, second);
 });
+
+test('zero damping preserves the envelope at the valid lower boundary', () => {
+  const recipe = normalizeRecipe({ ...compactRecipe('cathedral'), damping: [0, 0, 0, 0] });
+  const trace = traceBaseCurve(recipe);
+  assert.equal(trace.startEnvelope, 1);
+  assert.equal(trace.endEnvelope, trace.startEnvelope);
+});

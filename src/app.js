@@ -611,7 +611,8 @@ function runSelfTestBattery() {
     ['Physics trace is bit deterministic', testDeterministicPhysics],
     ['Damping envelope converges', () => {
       const artwork = getArtwork();
-      return artwork.endEnvelope < artwork.startEnvelope;
+      const undamped = state.recipe.damping.every((value) => value === 0);
+      return undamped ? artwork.endEnvelope === artwork.startEnvelope : artwork.endEnvelope < artwork.startEnvelope;
     }],
     ['Symmetry fold count is exact', () => {
       const artwork = getArtwork();

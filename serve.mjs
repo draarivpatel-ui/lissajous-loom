@@ -53,6 +53,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, () => {
+server.listen(port, '127.0.0.1', () => {
   console.log(`LissajousLoom offline server running at http://localhost:${port}/`);
 });
