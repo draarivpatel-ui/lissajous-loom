@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <title>LissajousLoom - Offline Harmonograph Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#studio">Skip to studio</a>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Offline generative vector studio</p>
+      <h1>LissajousLoom</h1>
+      <p class="lede">A museum grade harmonograph laboratory for damped Lissajous curves, guilloche rosettes, print palettes, and plotter ready SVG export.</p>
+      <div class="hero-actions">
+        <button class="button primary" id="demo-run" type="button">Run 30s judge demo</button>
+        <a class="button secondary" href="./INSTRUCTABLE_TUTORIAL.md">Read the tutorial</a>
+      </div>
+    </div>
+    <div class="hero-proof" aria-label="Project proof points">
+      <div>
+        <strong>4</strong>
+        <span>pendulum physics</span>
+      </div>
+      <div>
+        <strong>6</strong>
+        <span>seeded presets</span>
+      </div>
+      <div>
+        <strong>0</strong>
+        <span>external dependencies</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="studio">
+    <section class="workbench" aria-label="Interactive harmonograph workbench">
+      <div class="stage-column">
+        <div class="frame-plaque">
+          <div>
+            <h2 id="artwork-title">Cathedral Rose</h2>
+            <p id="artwork-subtitle">Damped rotary harmonograph</p>
+          </div>
+          <output id="render-status" class="status-pill" aria-live="polite">Ready</output>
+        </div>
+        <div class="paper-frame">
+          <canvas id="art-canvas" width="1200" height="1697" role="img" aria-label="Generated harmonograph artwork" aria-describedby="canvas-help"></canvas>
+        </div>
+        <p id="canvas-help" class="assistive-note">The canvas redraws whenever a control changes. Use pause or instant render if animation is distracting.</p>
+        <div class="transport" aria-label="Drawing playback controls">
+          <button class="button secondary" id="pause-toggle" type="button">Pause drawing</button>
+          <button class="button secondary" id="instant-render" type="button">Instant render</button>
+          <button class="button secondary" id="replay-drawing" type="button">Replay</button>
+        </div>
+      </div>
+
+      <aside class="control-panel" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <p class="eyebrow">Recipe controls</p>
+          <h2 id="controls-title">Design the print</h2>
+        </div>
+
+        <form id="controls-form">
+          <fieldset>
+            <legend>Composition</legend>
+            <label class="select-row" for="preset-select">
+              <span>Preset</span>
+              <select id="preset-select" name="preset">
+                <option value="cathedral">Cathedral Rose</option>
+                <option value="copper">Copper Guilloche</option>
+                <option value="astrolabe">Solar Astrolabe</option>
+                <option value="inkwave">Ink Wave</option>
+                <option value="starlight">Starlight Knot</option>
+                <option value="botanical">Botanical Spirals</option>
+              </select>
+            </label>
+            <label class="select-row" for="mode-select">
+              <span>Physics mode</span>
+              <select id="mode-select" name="mode">
+                <option value="lateral">Lateral harmonograph</option>
+                <option value="rotary">Rotary harmonograph</option>
+                <option value="guilloche">Lissajous guilloche</option>
+              </select>
+            </label>
+            <label class="select-row" for="paper-select">
+              <span>Paper</span>
+              <select id="paper-select" name="paper">
+                <option value="a4">A4</option>
+                <option value="letter">US Letter</option>
+                <option value="square">Square</option>
+              </select>
+            </label>
+            <label class="select-row" for="orientation-select">
+              <span>Orientation</span>
+              <select id="orientation-select" name="orientation">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+            <label class="select-row" for="seed-input">
+              <span>Seed</span>
+              <input id="seed-input" name="seed" type="number" min="0" max="999999" step="1" value="4101">
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Frequency ratios</legend>
+            <div id="frequency-controls" class="slider-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Phase offsets</legend>
+            <div id="phase-controls" class="slider-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Damping coefficients</legend>
+            <div id="damping-controls" class="slider-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Stroke and symmetry</legend>
+            <div id="stroke-controls" class="slider-grid"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Ink system</legend>
+            <label class="select-row" for="palette-select">
+              <span>Palette</span>
+              <select id="palette-select" name="palette">
+                <option value="cathedral">Cathedral mineral inks</option>
+                <option value="copper">Copper and verdigris</option>
+                <option value="solar">Solar archive inks</option>
+                <option value="inkwave">Single pen black ink</option>
+                <option value="starlight">Starlight jewel inks</option>
+                <option value="botanical">Botanical leaf inks</option>
+                <option value="riso">Risograph pink and blue</option>
+              </select>
+            </label>
+            <label class="select-row" for="ink-mode-select">
+              <span>Ink mode</span>
+              <select id="ink-mode-select" name="inkMode">
+                <option value="color">Print color</option>
+                <option value="mono">Single pen monochrome</option>
+                <option value="riso">Risograph 2 layer separation</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <details class="advanced-box">
+            <summary>Guilloche carrier controls</summary>
+            <div id="guilloche-controls" class="slider-grid"></div>
+          </details>
+        </form>
+      </aside>
+    </section>
+
+    <section class="metrics-section" aria-labelledby="metrics-title">
+      <div class="section-heading">
+        <p class="eyebrow">Proof metrics</p>
+        <h2 id="metrics-title">Deterministic production facts</h2>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span>Curve length</span>
+          <output id="metric-length">0 mm</output>
+        </div>
+        <div class="metric-card">
+          <span>Self intersections</span>
+          <output id="metric-intersections">0</output>
+        </div>
+        <div class="metric-card">
+          <span>Pen lifts</span>
+          <output id="metric-pen-lifts">0</output>
+        </div>
+        <div class="metric-card">
+          <span>SVG bytes</span>
+          <output id="metric-svg-bytes">0</output>
+        </div>
+      </div>
+      <div class="fingerprint-panel">
+        <span>SHA-256 recipe fingerprint</span>
+        <output id="fingerprint-output">Not computed</output>
+      </div>
+    </section>
+
+    <section class="export-section" aria-labelledby="export-title">
+      <div class="section-heading">
+        <p class="eyebrow">Production export</p>
+        <h2 id="export-title">Print, plot, or share</h2>
+      </div>
+      <div class="export-actions">
+        <button class="button primary" id="export-svg" type="button">Export print SVG</button>
+        <button class="button secondary" id="export-plotter-svg" type="button">Export plotter SVG</button>
+        <button class="button secondary" id="export-png" type="button">Export high resolution PNG</button>
+        <button class="button secondary" id="copy-bookmark" type="button">Copy share bookmark</button>
+      </div>
+      <output id="export-status" class="status-line" aria-live="polite">Exports are generated locally in this browser.</output>
+    </section>
+
+    <section class="gallery-section" aria-labelledby="gallery-title">
+      <div class="section-heading">
+        <p class="eyebrow">Seeded gallery</p>
+        <h2 id="gallery-title">Six signature studies</h2>
+      </div>
+      <div class="gallery-grid" id="gallery-grid">
+        <button class="gallery-card" type="button" data-preset="cathedral" aria-label="Load Cathedral Rose preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Cathedral Rose</span>
+        </button>
+        <button class="gallery-card" type="button" data-preset="copper" aria-label="Load Copper Guilloche preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Copper Guilloche</span>
+        </button>
+        <button class="gallery-card" type="button" data-preset="astrolabe" aria-label="Load Solar Astrolabe preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Solar Astrolabe</span>
+        </button>
+        <button class="gallery-card" type="button" data-preset="inkwave" aria-label="Load Ink Wave preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Ink Wave</span>
+        </button>
+        <button class="gallery-card" type="button" data-preset="starlight" aria-label="Load Starlight Knot preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Starlight Knot</span>
+        </button>
+        <button class="gallery-card" type="button" data-preset="botanical" aria-label="Load Botanical Spirals preset">
+          <canvas width="320" height="220" aria-hidden="true"></canvas>
+          <span>Botanical Spirals</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="selftest-section" aria-labelledby="selftest-title">
+      <div class="section-heading">
+        <p class="eyebrow">In page verification</p>
+        <h2 id="selftest-title">Deterministic self test battery</h2>
+      </div>
+      <button class="button secondary" id="run-self-tests" type="button">Run self tests</button>
+      <ol id="self-test-list" class="self-test-list" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>LissajousLoom runs fully offline. No network calls, no trackers, no external fonts, and no hidden build step.</p>
+  </footer>
+
+  <noscript>
+    <p class="noscript-note">LissajousLoom needs JavaScript because the harmonograph simulation and vector export run locally in your browser.</p>
+  </noscript>
+</body>
+</html>
