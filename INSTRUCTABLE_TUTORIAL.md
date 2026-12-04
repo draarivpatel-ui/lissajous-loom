@@ -305,11 +305,11 @@ This project is an original generative art studio and tutorial. It uses mathemat
 
 ### Honest AI tool disclosure
 
-AI assistance was used as a programming and drafting assistant during implementation, documentation organization, and test design. I reviewed the artistic parameter choices, project direction, validation workflow, and final production decisions before publication. No physical plotting, laser cutting, or engraving is claimed; those fabrication steps remain optional work for the reader.
+AI assistance was used as a programming and drafting assistant during implementation, documentation organization, and test design. Human review covered the artistic parameter choices, project direction, validation workflow, and final production decisions before publication. No physical plotting, laser cutting, or engraving is claimed; those fabrication steps remain optional work for the reader.
 
-## Suggested Instructables cover text
+## Project summary
 
-> I built LissajousLoom, an offline four pendulum harmonograph studio that turns damped Lissajous physics into deterministic printable art. It exports exact millimeter SVG files for printing or pen plotting, high resolution PNGs, and shareable recipe bookmarks that reproduce the same artwork every time.
+LissajousLoom is an offline four pendulum harmonograph studio that turns damped Lissajous physics into deterministic printable art. It exports exact millimeter SVG files for printing or pen plotting, high resolution PNGs, and shareable recipe bookmarks that reproduce the same artwork every time.
 
 ## File map
 

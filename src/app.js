@@ -73,6 +73,7 @@ const state = {
   metricsTimer: 0,
   demoToken: 0,
   demoActive: false,
+  demoCountdown: 0,
   statusHoldUntil: 0
 };
 
@@ -591,26 +592,42 @@ async function copyBookmark() {
   }
 }
 
-function loadInitialRecipe() {
-  if (!window.location.hash.startsWith('#ll=')) {
+function applySharedRecipe(shared, refresh = true) {
+  state.recipe = shared;
+  state.activePreset = PRESET_IDS.find((id) => fingerprintRecipe(presetRecipe(id)) === fingerprintRecipe(shared)) || '';
+  if (!state.activePreset && !elements.presetSelect.querySelector('option[value="shared"]')) {
+    const option = document.createElement('option');
+    option.value = 'shared';
+    option.textContent = 'Shared recipe';
+    elements.presetSelect.append(option);
+  }
+  if (state.activePreset) {
+    elements.presetSelect.querySelector('option[value="shared"]')?.remove();
+  }
+  elements.presetSelect.value = state.activePreset || 'shared';
+  if (!refresh) {
     return;
   }
+  updateTitle();
+  setControlsFromRecipe();
+  updateGalleryPressed();
+  stopAnimation();
+  state.progress = 1;
+  renderMainCanvas(1);
+  scheduleMetrics(0);
+}
+
+function loadRecipeFromHash(refresh = true) {
+  if (!window.location.hash.startsWith('#ll=')) {
+    return false;
+  }
   try {
-    const shared = decodeBookmark(window.location.hash);
-    state.recipe = shared;
-    state.activePreset = PRESET_IDS.find((id) => fingerprintRecipe(presetRecipe(id)) === fingerprintRecipe(shared)) || '';
-    if (!state.activePreset) {
-      const option = document.createElement('option');
-      option.value = 'shared';
-      option.textContent = 'Shared recipe';
-      elements.presetSelect.append(option);
-      elements.presetSelect.value = 'shared';
-    } else {
-      elements.presetSelect.value = state.activePreset;
-    }
+    applySharedRecipe(decodeBookmark(window.location.hash), refresh);
     setRenderStatus('Shared bookmark loaded', 6000);
+    return true;
   } catch (error) {
     setRenderStatus('Invalid bookmark ignored', 6000);
+    return false;
   }
 }
 
@@ -700,36 +717,84 @@ function delay(milliseconds) {
   });
 }
 
+function setDemoButtonActive(active) {
+  elements.demoRun.textContent = active ? 'Cancel judge demo' : 'Run 30s judge demo';
+  elements.demoRun.setAttribute('aria-pressed', active ? 'true' : 'false');
+}
+
+function clearDemoCountdown() {
+  if (state.demoCountdown) {
+    window.clearInterval(state.demoCountdown);
+    state.demoCountdown = 0;
+  }
+}
+
+function cancelJudgeDemo() {
+  if (!state.demoActive) {
+    return;
+  }
+  state.demoToken += 1;
+  clearDemoCountdown();
+  state.demoActive = false;
+  elements.demoRun.disabled = false;
+  setDemoButtonActive(false);
+  stopAnimation();
+  renderMainCanvas(state.progress);
+  setRenderStatus('Judge demo canceled. Press Run 30s judge demo to restart.', 6000);
+}
+
 async function runJudgeDemo() {
+  if (state.demoActive) {
+    cancelJudgeDemo();
+    return;
+  }
+
   const token = state.demoToken + 1;
   state.demoToken = token;
-  elements.demoRun.disabled = true;
+  elements.demoRun.disabled = false;
+  setDemoButtonActive(true);
   state.demoActive = true;
   const started = performance.now();
-  const countdown = window.setInterval(() => {
+  state.demoCountdown = window.setInterval(() => {
     const remaining = Math.max(0, Math.ceil((30000 - (performance.now() - started)) / 1000));
     elements.renderStatus.textContent = `Demo running, ${remaining}s remaining`;
   }, 250);
 
-  const sequence = ['cathedral', 'copper', 'astrolabe', 'starlight'];
-  for (let index = 0; index < sequence.length; index += 1) {
+  try {
+    const sequence = ['cathedral', 'copper', 'astrolabe', 'starlight'];
+    for (let index = 0; index < sequence.length; index += 1) {
+      if (state.demoToken !== token) {
+        return;
+      }
+      loadPreset(sequence[index], { animate: true });
+      elements.renderStatus.textContent = `Demo ${index + 1}/4: ${PRESETS[sequence[index]].name}`;
+      await delay(6200);
+    }
+
     if (state.demoToken !== token) {
       return;
     }
-    loadPreset(sequence[index], { animate: true });
-    elements.renderStatus.textContent = `Demo ${index + 1}/4: ${PRESETS[sequence[index]].name}`;
-    await delay(6200);
+    const allPassed = runSelfTests();
+    const elapsed = performance.now() - started;
+    if (elapsed < 30000) {
+      await delay(30000 - elapsed);
+    }
+    if (state.demoToken !== token) {
+      return;
+    }
+    clearDemoCountdown();
+    state.demoActive = false;
+    elements.demoRun.disabled = false;
+    setDemoButtonActive(false);
+    setRenderStatus(allPassed ? '30s judge demo complete, all checks passed' : '30s judge demo complete, inspect failed checks', 6000);
+  } finally {
+    if (state.demoToken === token && state.demoActive) {
+      clearDemoCountdown();
+      state.demoActive = false;
+      elements.demoRun.disabled = false;
+      setDemoButtonActive(false);
+    }
   }
-
-  const allPassed = runSelfTests();
-  const elapsed = performance.now() - started;
-  if (elapsed < 30000) {
-    await delay(30000 - elapsed);
-  }
-  window.clearInterval(countdown);
-  elements.demoRun.disabled = false;
-  state.demoActive = false;
-  setRenderStatus(allPassed ? '30s judge demo complete, all checks passed' : '30s judge demo complete, inspect failed checks', 6000);
 }
 
 function attachEvents() {
@@ -812,6 +877,15 @@ function attachEvents() {
     }
   });
 
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#ll=')) {
+      if (state.demoActive) {
+        cancelJudgeDemo();
+      }
+      loadRecipeFromHash(true);
+    }
+  });
+
   if (typeof reducedMotionQuery.addEventListener === 'function') {
     reducedMotionQuery.addEventListener('change', () => {
       if (reducedMotionQuery.matches) {
@@ -824,8 +898,8 @@ function attachEvents() {
 }
 
 function initialize() {
-  loadInitialRecipe();
   buildControls();
+  loadRecipeFromHash(false);
   updateTitle();
   setControlsFromRecipe();
   updateGalleryPressed();

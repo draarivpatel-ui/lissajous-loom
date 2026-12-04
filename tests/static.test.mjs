@@ -202,6 +202,20 @@ test('judge demo button exists and uses type button', () => {
   assert.equal(html.includes('id="demo-run" type="button"'), true);
 });
 
+test('judge demo exposes an early cancel path and cleans its countdown', () => {
+  assert.equal(app.includes("active ? 'Cancel judge demo' : 'Run 30s judge demo'"), true);
+  assert.equal(app.includes('function cancelJudgeDemo()'), true);
+  assert.equal(app.includes('window.clearInterval(state.demoCountdown)'), true);
+  assert.equal(app.includes("setRenderStatus('Judge demo canceled. Press Run 30s judge demo to restart.', 6000)"), true);
+});
+
+test('shared bookmarks are reapplied when the hash changes in the same tab', () => {
+  assert.equal(app.includes("window.addEventListener('hashchange'"), true);
+  assert.equal(app.includes('loadRecipeFromHash(true)'), true);
+  assert.equal(app.includes('setControlsFromRecipe()'), true);
+  assert.equal(app.includes('renderMainCanvas(1)'), true);
+});
+
 test('export buttons exist for print SVG plotter SVG PNG and bookmark', () => {
   for (const id of ['export-svg', 'export-plotter-svg', 'export-png', 'copy-bookmark']) {
     assert.equal(html.includes(`id="${id}"`), true, id);
@@ -310,6 +324,11 @@ test('tutorial includes an honest AI tool disclosure', () => {
 
 test('tutorial does not claim completed physical fabrication', () => {
   assert.equal(tutorial.includes('does not claim that a physical laser cut or plotted object was produced'), true);
+});
+
+test('tutorial avoids paste ready first person promotional prose', () => {
+  assert.equal(/Suggested Instructables cover text|paste[ -]ready/i.test(tutorial), false);
+  assert.equal(/I built|I reviewed|I did not/i.test(tutorial), false);
 });
 
 test('python asset generator uses only standard library imports', () => {
