@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <title>LissajousLoom - Offline Harmonograph Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.js"></script>
 </head>
@@ -14,9 +15,7 @@
 
   <header class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">Offline generative vector studio</p>
       <h1>LissajousLoom</h1>
-      <p class="lede">A museum grade harmonograph laboratory for damped Lissajous curves, guilloche rosettes, print palettes, and plotter ready SVG export.</p>
       <div class="hero-actions">
         <button class="button primary" id="demo-run" type="button">Run 30s judge demo</button>
         <a class="button secondary" href="./INSTRUCTABLE_TUTORIAL.md">Read the tutorial</a>
@@ -61,7 +60,6 @@
 
       <aside class="control-panel" aria-labelledby="controls-title">
         <div class="panel-heading">
-          <p class="eyebrow">Recipe controls</p>
           <h2 id="controls-title">Design the print</h2>
         </div>
 
@@ -162,7 +160,6 @@
 
     <section class="metrics-section" aria-labelledby="metrics-title">
       <div class="section-heading">
-        <p class="eyebrow">Proof metrics</p>
         <h2 id="metrics-title">Deterministic production facts</h2>
       </div>
       <div class="metrics-grid">
@@ -191,7 +188,6 @@
 
     <section class="export-section" aria-labelledby="export-title">
       <div class="section-heading">
-        <p class="eyebrow">Production export</p>
         <h2 id="export-title">Print, plot, or share</h2>
       </div>
       <div class="export-actions">
@@ -205,7 +201,6 @@
 
     <section class="gallery-section" aria-labelledby="gallery-title">
       <div class="section-heading">
-        <p class="eyebrow">Seeded gallery</p>
         <h2 id="gallery-title">Six signature studies</h2>
       </div>
       <div class="gallery-grid" id="gallery-grid">
@@ -238,7 +233,6 @@
 
     <section class="selftest-section" aria-labelledby="selftest-title">
       <div class="section-heading">
-        <p class="eyebrow">In page verification</p>
         <h2 id="selftest-title">Deterministic self test battery</h2>
       </div>
       <button class="button secondary" id="run-self-tests" type="button">Run self tests</button>

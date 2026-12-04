@@ -71,7 +71,9 @@ const state = {
   lastFrameTime: 0,
   canvasKey: '',
   metricsTimer: 0,
-  demoToken: 0
+  demoToken: 0,
+  demoActive: false,
+  statusHoldUntil: 0
 };
 
 let cachedArtworkKey = '';
@@ -242,14 +244,21 @@ function updatePauseCopy() {
   elements.pauseToggle.textContent = state.playing ? 'Pause drawing' : 'Resume drawing';
 }
 
+function setRenderStatus(message, holdMs = 0) {
+  elements.renderStatus.textContent = message;
+  state.statusHoldUntil = holdMs > 0 ? performance.now() + holdMs : 0;
+}
+
 function renderMainCanvas(progress = state.progress) {
   ensureCanvasSize();
   const context = elements.canvas.getContext('2d');
   drawArtworkOnContext(context, elements.canvas.width, elements.canvas.height, state.recipe, progress, {
     artwork: getArtwork()
   });
-  const percent = Math.round(clamp01(progress) * 100);
-  elements.renderStatus.textContent = progress >= 1 ? 'Render complete' : `Drawing ${percent}%`;
+  if (!state.demoActive && performance.now() >= state.statusHoldUntil) {
+    const percent = Math.round(clamp01(progress) * 100);
+    elements.renderStatus.textContent = progress >= 1 ? 'Render complete' : `Drawing ${percent}%`;
+  }
 }
 
 function stopAnimation() {
@@ -325,6 +334,14 @@ function mutateRecipe(mutator, options = {}) {
   mutator(draft);
   state.recipe = normalizeRecipe(draft);
   state.activePreset = '';
+  if (!elements.presetSelect.querySelector('option[value="custom"]')) {
+    const customOption = document.createElement('option');
+    customOption.value = 'custom';
+    customOption.textContent = 'Custom recipe';
+    elements.presetSelect.append(customOption);
+  }
+  elements.presetSelect.value = 'custom';
+  elements.presetSelect.querySelector('option[value="shared"]')?.remove();
   updateTitle();
   setControlsFromRecipe();
   if (options.animate) {
@@ -482,6 +499,9 @@ function loadPreset(id, options = {}) {
   }
   state.recipe = presetRecipe(id);
   state.activePreset = id;
+  for (const ephemeralValue of ['custom', 'shared']) {
+    elements.presetSelect.querySelector(`option[value="${ephemeralValue}"]`)?.remove();
+  }
   elements.presetSelect.value = id;
   updateTitle();
   setControlsFromRecipe();
@@ -588,9 +608,9 @@ function loadInitialRecipe() {
     } else {
       elements.presetSelect.value = state.activePreset;
     }
-    elements.renderStatus.textContent = 'Shared bookmark loaded';
+    setRenderStatus('Shared bookmark loaded', 6000);
   } catch (error) {
-    elements.renderStatus.textContent = 'Invalid bookmark ignored';
+    setRenderStatus('Invalid bookmark ignored', 6000);
   }
 }
 
@@ -684,10 +704,11 @@ async function runJudgeDemo() {
   const token = state.demoToken + 1;
   state.demoToken = token;
   elements.demoRun.disabled = true;
+  state.demoActive = true;
   const started = performance.now();
   const countdown = window.setInterval(() => {
     const remaining = Math.max(0, Math.ceil((30000 - (performance.now() - started)) / 1000));
-    elements.renderStatus.textContent = `Judge demo running, ${remaining}s remaining`;
+    elements.renderStatus.textContent = `Demo running, ${remaining}s remaining`;
   }, 250);
 
   const sequence = ['cathedral', 'copper', 'astrolabe', 'starlight'];
@@ -707,7 +728,8 @@ async function runJudgeDemo() {
   }
   window.clearInterval(countdown);
   elements.demoRun.disabled = false;
-  elements.renderStatus.textContent = allPassed ? '30s judge demo complete, all checks passed' : '30s judge demo complete, inspect failed checks';
+  state.demoActive = false;
+  setRenderStatus(allPassed ? '30s judge demo complete, all checks passed' : '30s judge demo complete, inspect failed checks', 6000);
 }
 
 function attachEvents() {
@@ -716,7 +738,7 @@ function attachEvents() {
   });
 
   elements.presetSelect.addEventListener('change', () => {
-    if (elements.presetSelect.value !== 'shared') {
+    if (PRESET_IDS.includes(elements.presetSelect.value)) {
       loadPreset(elements.presetSelect.value, { animate: true });
     }
   });

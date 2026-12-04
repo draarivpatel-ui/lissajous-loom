@@ -81,7 +81,6 @@ const requiredCspDirectives = [
   "font-src 'none'",
   "media-src 'none'",
   "worker-src 'none'",
-  "frame-ancestors 'none'",
   "base-uri 'none'",
   "form-action 'none'"
 ];
@@ -92,6 +91,40 @@ for (const directive of requiredCspDirectives) {
     assert.equal(cspMatch[1].includes(directive), true);
   });
 }
+
+test('meta CSP omits frame ancestors because browsers ignore it there', () => {
+  assert.ok(cspMatch);
+  assert.equal(cspMatch[1].includes('frame-ancestors'), false);
+  assert.equal(server.includes('frame-ancestors \'none\''), true);
+  assert.equal(server.includes('content-security-policy'), true);
+});
+
+test('HTML declares a local SVG favicon', () => {
+  assert.equal(html.includes('<link rel="icon" type="image/svg+xml" href="./favicon.svg">'), true);
+});
+
+test('customized recipes replace the stale preset label', () => {
+  assert.equal(app.includes('customOption.value = \'custom\''), true);
+  assert.equal(app.includes("elements.presetSelect.value = 'custom'"), true);
+  assert.equal(app.includes('PRESET_IDS.includes(elements.presetSelect.value)'), true);
+});
+
+test('judge demo status is protected from draw progress updates', () => {
+  assert.equal(app.includes('state.demoActive = true'), true);
+  assert.equal(app.includes('Demo running, ${remaining}s remaining'), true);
+  assert.equal(app.includes('setRenderStatus(allPassed ?'), true);
+});
+
+test('local server reports the bound ephemeral port', () => {
+  assert.equal(server.includes('server.address()?.port || port'), true);
+});
+
+test('headings stand without eyebrow or lede copy', () => {
+  assert.equal(html.includes('class="eyebrow"'), false);
+  assert.equal(html.includes('class="lede"'), false);
+  assert.equal(css.includes('.eyebrow'), false);
+  assert.equal(css.includes('.lede'), false);
+});
 
 test('HTML uses a module script from local source only', () => {
   assert.equal(html.includes('<script type="module" src="./src/app.js"></script>'), true);

@@ -17,6 +17,22 @@ const contentTypes = new Map([
   ['.svg', 'image/svg+xml; charset=utf-8']
 ]);
 
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data: blob:",
+  "object-src 'none'",
+  "connect-src 'none'",
+  "font-src 'none'",
+  "media-src 'none'",
+  "worker-src 'none'",
+  "manifest-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'"
+].join('; ');
+
 function safePath(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0]);
   const clean = normalize(decoded).replace(/^([/\\])+/, '');
@@ -30,7 +46,11 @@ function safePath(urlPath) {
 const server = createServer(async (request, response) => {
   try {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-      response.writeHead(405, { 'content-type': 'text/plain; charset=utf-8' });
+      response.writeHead(405, {
+        'content-type': 'text/plain; charset=utf-8',
+        'content-security-policy': contentSecurityPolicy,
+        'x-content-type-options': 'nosniff'
+      });
       response.end('Method not allowed');
       return;
     }
@@ -40,6 +60,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, {
       'content-type': type,
       'cache-control': 'no-store',
+      'content-security-policy': contentSecurityPolicy,
       'x-content-type-options': 'nosniff'
     });
     if (request.method === 'HEAD') {
@@ -48,11 +69,16 @@ const server = createServer(async (request, response) => {
       response.end(body);
     }
   } catch (error) {
-    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    response.writeHead(404, {
+      'content-type': 'text/plain; charset=utf-8',
+      'content-security-policy': contentSecurityPolicy,
+      'x-content-type-options': 'nosniff'
+    });
     response.end('Not found');
   }
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`LissajousLoom offline server running at http://localhost:${port}/`);
+  const actualPort = server.address()?.port || port;
+  console.log(`LissajousLoom offline server running at http://localhost:${actualPort}/`);
 });
