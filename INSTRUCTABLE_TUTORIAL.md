@@ -10,13 +10,13 @@
 
 LissajousLoom is a browser based generative art and vector export studio. It simulates a damped four pendulum harmonograph, renders the resulting Lissajous and guilloche curves as crisp artwork, and exports production files you can take to a printer, pen plotter, vinyl cutter, or laser engraver.
 
-This tutorial does not claim that a physical laser cut or plotted object was produced. Instead, it gives you a complete, honest, reproducible digital workflow plus production ready export steps. You can run the studio offline, design your own composition, and fabricate it with the equipment you have access to.
+This tutorial does not claim that a physical laser cut or plotted object was produced. Instead, it gives you a complete, honest, reproducible digital workflow plus exact millimeter vector SVG geometry prepared for printing, pen plotters, laser cutters, and risograph-oriented layer experiments. You can run the studio offline, design your own composition, and fabricate it with the equipment you have access to.
 
 By the end you will have:
 
 1. A finished harmonograph art print design.
 2. A print ready SVG with exact millimeter dimensions.
-3. A plotter ready single stroke SVG.
+3. A single stroke SVG with exact millimeter vector geometry prepared for pen plotters.
 4. A high resolution PNG for print or contest documentation.
 5. A shareable recipe bookmark with a deterministic SHA-256 fingerprint.
 
@@ -25,7 +25,7 @@ By the end you will have:
 ### Required
 
 - A computer with a modern browser.
-- The LissajousLoom project folder.
+- The LissajousLoom project folder, extracted from the attached `lissajous-loom-source.zip` or copied from the project repository.
 - No internet connection after the files are present.
 - No npm install, external fonts, external scripts, or cloud service.
 
@@ -70,15 +70,21 @@ Because damping is exponential, the line starts energetic and gradually settles.
 
 ## Step 2: Run the offline studio
 
-Open `index.html` directly in a modern browser, or run the tiny zero dependency local server from the project folder:
+Run a local static server from inside the project folder. If Node is available, use this command.
 
 ```bash
 node serve.mjs
 ```
 
-Then open the printed local address. The application is static either way. It has a strict offline Content Security Policy and does not make network calls.
+If Node is not available but Python 3 is, use this command.
 
-If Node is not available, the browser file workflow is enough. Node is only used for the optional local server and test suite.
+```bash
+python3 -m http.server 8000
+```
+
+Then open the printed local address, or `http://localhost:8000` when using the Python server. The application is static once served. It has a strict offline Content Security Policy and does not make network calls.
+
+Do not open `index.html` directly through a `file://` address. Chrome and Edge block ES module scripts on local file pages, so the studio can appear without its simulation or controls. Node is only used for the optional local server and test suite.
 
 ## Step 3: Run the judge demo
 
@@ -209,7 +215,7 @@ Recommended plotter workflow:
 5. Run a small test crop before committing to a full sheet.
 6. Tape the paper flat and avoid vibration.
 
-Estimated plotting time depends on curve length and machine speed. The metrics panel gives you a realistic warning before you begin.
+Estimated plotting time depends on curve length and machine speed. The metrics panel does not estimate time directly. It reports curve length, self intersections, pen lifts, SVG bytes, and the recipe fingerprint, so you can compare the design with your plotter's speed before you begin.
 
 ## Step 10: Export a high resolution PNG
 
@@ -299,7 +305,7 @@ This project is an original generative art studio and tutorial. It uses mathemat
 
 ### Honest AI tool disclosure
 
-AI assistance was used as a programming and drafting assistant during implementation, documentation organization, and test design. The artistic parameter choices, project direction, validation workflow, and final production decisions should be reviewed and owned by the human entrant. No physical plotting, laser cutting, or engraving is claimed unless you perform those steps yourself.
+AI assistance was used as a programming and drafting assistant during implementation, documentation organization, and test design. I reviewed the artistic parameter choices, project direction, validation workflow, and final production decisions before publication. No physical plotting, laser cutting, or engraving is claimed; those fabrication steps remain optional work for the reader.
 
 ## Suggested Instructables cover text
 
