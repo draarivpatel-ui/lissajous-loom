@@ -11,7 +11,7 @@ This repository contains procedural digital artwork and software only. The inclu
 - An offline interactive studio in `index.html`, `styles.css`, and `src/app.js`.
 - Lateral harmonograph, rotary harmonograph, and Lissajous guilloche modes.
 - Six seeded presets: Cathedral Rose, Copper Guilloche, Solar Astrolabe, Ink Wave, Starlight Knot, and Botanical Spirals.
-- Independent controls for four frequency ratios, four phase offsets, four damping coefficients, amplitudes, duration, samples, taper, symmetry folds, rotation, paper, margins, line width, palette, and ink mode.
+- Independent controls for four frequency ratios, four phase offsets, four damping coefficients, duration, taper, symmetry folds, rotation, paper, margins, line width, palette, ink mode, and guilloche carrier parameters.
 - A4, US Letter, and square paper geometry in exact millimeters, with portrait and landscape orientation.
 - Print SVG export using closed tapered ink outlines.
 - Plotter SVG export using open single stroke centerlines with round joins and caps.

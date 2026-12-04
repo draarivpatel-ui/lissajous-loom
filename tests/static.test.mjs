@@ -15,6 +15,7 @@ function readBinary(path) {
 }
 
 const requiredFiles = [
+  'README.md',
   'index.html',
   'styles.css',
   'serve.mjs',
@@ -66,6 +67,7 @@ const css = readProjectFile('styles.css');
 const app = readProjectFile('src/app.js');
 const server = readProjectFile('serve.mjs');
 const tutorial = readProjectFile('INSTRUCTABLE_TUTORIAL.md');
+const readme = readProjectFile('README.md');
 
 const cspMatch = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
 test('HTML declares a Content Security Policy meta tag', () => {
@@ -261,6 +263,7 @@ test('server uses zero external dependencies and node core modules', () => {
 });
 
 const hygieneFiles = [
+  'README.md',
   'index.html',
   'styles.css',
   'serve.mjs',
@@ -295,6 +298,17 @@ for (const file of hygieneFiles) {
     assert.equal(/[\u{1f300}-\u{1faff}\u{2600}-\u{27bf}]/u.test(text), false);
   });
 }
+
+test('README documents the exact test command and digital-only honesty boundary', () => {
+  assert.equal(readme.includes('node --test tests/*.test.mjs'), true);
+  assert.equal(readme.includes('generated digital previews, not photographs of physical objects'), true);
+  assert.equal(readme.includes('no claim that a physical print, pen plot, laser engraving, laser cut, vinyl cut, or other fabricated object has been produced or tested'), true);
+});
+
+test('README accurately scopes the direct studio controls', () => {
+  assert.equal(readme.includes('four damping coefficients, duration, taper, symmetry folds'), true);
+  assert.equal(readme.includes('amplitudes, duration, samples'), false);
+});
 
 test('tutorial includes the required live demo placeholder', () => {
   assert.equal(tutorial.includes('https://aariv.xyz/lissajous-loom/'), true);
