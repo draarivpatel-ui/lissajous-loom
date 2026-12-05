@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Offline harmonograph generative art studio and vector export tool",
   "scripts": {
     "serve": "node serve.mjs",
